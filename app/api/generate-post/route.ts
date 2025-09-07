@@ -1,0 +1,139 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function POST(request: NextRequest) {
+  try {
+    const formData = await request.formData();
+    const imageFile = formData.get('image') as File;
+    const garmentData = JSON.parse(formData.get('garmentData') as string);
+    const theme = JSON.parse(formData.get('theme') as string);
+
+    if (!imageFile) {
+      return NextResponse.json({ error: 'No image provided' }, { status: 400 });
+    }
+
+    // Convert image to base64
+    const imageBuffer = await imageFile.arrayBuffer();
+    const imageBase64 = Buffer.from(imageBuffer).toString('base64');
+    const mimeType = imageFile.type;
+
+    // Use Google Gemini 2.5 Flash Image model for actual image generation
+    const geminiResponse = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${process.env.GOOGLE_AI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: `TRANSFORM THIS MESSY THRIFT PHOTO INTO A PROFESSIONAL PRODUCT SHOT!
+
+This photo is probably wrinkled, poorly lit, with bad background - PERFECT! Transform it into a stunning professional product image that looks like it belongs on a high-end fashion website.
+
+ITEM DETAILS:
+- Description: ${garmentData.description || 'Thrifted fashion item'}
+- Price: ${garmentData.price}
+
+THEME: ${theme.name} - ${theme.description}
+Colors: ${theme.colors.primary}, ${theme.colors.secondary}, ${theme.colors.accent}
+
+TRANSFORMATION REQUIREMENTS:
+🔥 CRITICAL FIXES NEEDED:
+1. **SMOOTH OUT ALL WRINKLES** - Make the fabric look perfectly pressed and pristine
+2. **PERFECT THE LIGHTING** - Add professional, even lighting that makes colors pop
+3. **REMOVE MESSY BACKGROUND** - Replace with a clean, ${theme.name}-themed professional backdrop
+4. **ENHANCE FABRIC TEXTURE** - Make the material look luxurious and high-quality
+5. **FIX ANY DISTORTIONS** - Straighten and perfect the garment's shape and fit
+
+🎨 PROFESSIONAL STYLING:
+- Create a ${theme.name} aesthetic background using colors: ${theme.colors.primary}, ${theme.colors.secondary}, ${theme.colors.accent}
+- Add elegant, ${theme.style.fontFamily}-style text overlay with the description and price
+- Make it look like a premium fashion brand's product photography
+- 1080x1080 Instagram-ready format
+- Add subtle ${theme.name}-themed design elements
+
+🎯 FINAL RESULT SHOULD LOOK LIKE:
+- Professional fashion brand product photography
+- Zero wrinkles, perfect lighting, flawless presentation
+- The kind of image that makes people think "I NEED this item!"
+- Something you'd see on a luxury fashion website, not a thrift store
+
+Transform this amateur photo into PROFESSIONAL MAGIC! 🪄✨`
+                },
+                {
+                  inlineData: {
+                    data: imageBase64,
+                    mimeType: mimeType,
+                  },
+                },
+              ],
+            },
+          ],
+        }),
+      }
+    );
+
+    if (!geminiResponse.ok) {
+      const errorText = await geminiResponse.text();
+      console.error('Gemini API error:', geminiResponse.status, errorText);
+      return NextResponse.json({
+        success: false,
+        error: `Gemini API error: ${geminiResponse.status} - ${errorText}`,
+        fallbackUrl: `data:${mimeType};base64,${imageBase64}`,
+        theme: theme.name,
+        garmentName: garmentData.name,
+      });
+    }
+
+    const geminiResult = await geminiResponse.json();
+    console.log('Gemini image generation response:', JSON.stringify(geminiResult, null, 2));
+
+    // Check for API errors
+    if (geminiResult.error) {
+      console.error('Gemini API returned error:', geminiResult.error);
+      return NextResponse.json({
+        success: false,
+        error: `Gemini API error: ${geminiResult.error.message}`,
+        fallbackUrl: `data:${mimeType};base64,${imageBase64}`,
+        theme: theme.name,
+        garmentName: garmentData.name,
+      });
+    }
+
+    // Extract the generated image from the response
+    if (geminiResult.candidates?.[0]?.content?.parts) {
+      for (const part of geminiResult.candidates[0].content.parts) {
+        if (part.inlineData) {
+          // Return the generated image
+          return NextResponse.json({
+            success: true,
+            message: 'Instagram post generated successfully',
+            imageUrl: `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`,
+            theme: theme.name,
+            garmentName: garmentData.name,
+            analysis: geminiResult.candidates[0].content.parts.find((p: { text?: string }) => p.text)?.text || 'Post generated successfully',
+          });
+        }
+      }
+    }
+
+    // Fallback if no image was generated
+    return NextResponse.json({
+      success: false,
+      error: 'No image was generated by Gemini',
+      fallbackUrl: `data:${mimeType};base64,${imageBase64}`,
+      theme: theme.name,
+      garmentName: garmentData.name,
+    });
+
+  } catch (error) {
+    console.error('Error generating post:', error);
+    return NextResponse.json(
+      { error: 'Failed to generate post' },
+      { status: 500 }
+    );
+  }
+}

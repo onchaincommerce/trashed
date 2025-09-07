@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ClosetSauce 🎨
+
+Transform your thrifted finds into stunning Instagram posts with AI-powered styling!
+
+## Features
+
+- 📸 **Image Upload**: Drag & drop interface for uploading thrift finds
+- 🎨 **Theme Selection**: Choose from 6 different themes (60s, 70s, 80s, 90s, Minimalist, Vintage)
+- 👗 **Garment Details**: Add name, price, brand, condition, and description
+- ✨ **AI Processing**: Client-side image processing with theme-based styling
+- 📱 **Instagram Ready**: Generates 1080x1080 square format posts
+- 💾 **Download**: Save your generated posts locally
 
 ## Getting Started
 
-First, run the development server:
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+2. **Set up environment variables**:
+   Create a `.env.local` file and add your Google AI API key:
+   ```
+   GOOGLE_AI_API_KEY=your_api_key_here
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. **Run the development server**:
+   ```bash
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+4. **Open your browser**:
+   Navigate to [http://localhost:3000](http://localhost:3000)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How to Use
 
-## Learn More
+1. **Upload an Image**: Drag and drop a photo of your thrifted item
+2. **Add Details**: Fill in the garment information (name, price, brand, etc.)
+3. **Choose a Theme**: Select from 6 different aesthetic themes
+4. **Generate Post**: Click the generate button to create your Instagram-ready post
+5. **Download**: Save your styled post to your device
 
-To learn more about Next.js, take a look at the following resources:
+## Themes Available
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **60s Psychedelic**: Groovy colors and psychedelic vibes
+- **70s Disco**: Bold disco vibes with metallic accents
+- **80s Neon**: Electric neon colors and bold typography
+- **90s Grunge**: Raw, edgy aesthetic with muted tones
+- **Minimalist**: Clean, modern aesthetic
+- **Vintage**: Classic vintage charm
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech Stack
 
-## Deploy on Vercel
+- **Next.js 15** - React framework
+- **TypeScript** - Type safety
+- **Tailwind CSS** - Styling
+- **React Dropzone** - File upload
+- **Lucide React** - Icons
+- **Canvas API** - Image processing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Future Features
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 🔗 Instagram API integration for direct posting
+- 🤖 Enhanced AI background removal
+- 📊 Analytics and post performance tracking
+- 🎭 More theme options and customization
+- 📱 Mobile app version
+
+## Contributing
+
+Feel free to submit issues and enhancement requests!
+
+## License
+
+MIT License - feel free to use this project for your own thrift fashion adventures!
